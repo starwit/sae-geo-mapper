@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from geomapper.config import (CameraCopyConfig, CameraGeomappingConfig,
-                              GeoMapperConfig)
+                              CameraPassthroughConfig, GeoMapperConfig)
 
 
 def test_empty_cameras():
@@ -30,6 +30,17 @@ def test_copy_camera_constructor():
     )
 
     assert isinstance(config.cameras[0], CameraCopyConfig)
+
+def test_passthrough_camera_dict():
+    config = GeoMapperConfig(
+        log_level='WARNING',
+        cameras=[{
+            'mode': 'passthrough',
+            'stream_id': 'stream1',
+        }]
+    )
+
+    assert isinstance(config.cameras[0], CameraPassthroughConfig)
 
 def test_mapping_camera_dict():
     config = GeoMapperConfig(

@@ -19,11 +19,16 @@ class RedisConfig(BaseModel):
 class CameraMode(str, Enum):
     COPY = 'copy'
     MAP = 'map'
+    PASSTHROUGH = 'passthrough'
     
 class CameraCopyConfig(BaseModel):
     mode: Literal[CameraMode.COPY] = CameraMode.COPY
     stream_id: str
     
+class CameraPassthroughConfig(BaseModel):
+    mode: Literal[CameraMode.PASSTHROUGH] = CameraMode.PASSTHROUGH
+    stream_id: str
+
 class CameraGeomappingConfig(BaseModel):
     mode: Literal[CameraMode.MAP] = CameraMode.MAP
     stream_id: str
@@ -48,7 +53,7 @@ class CameraGeomappingConfig(BaseModel):
     ignore_edge_detections: bool = False
     remove_unmapped_detections: bool = False
 
-CameraConfig = Annotated[CameraGeomappingConfig | CameraCopyConfig, Field(discriminator='mode')]
+CameraConfig = Annotated[CameraGeomappingConfig | CameraCopyConfig | CameraPassthroughConfig, Field(discriminator='mode')]
 
 class GeoMapperConfig(BaseSettings):
     log_level: LogLevel = LogLevel.WARNING

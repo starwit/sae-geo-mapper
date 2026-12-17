@@ -1,6 +1,6 @@
 cameras:
   - stream_id: stream           # The stream id / suffix to read from and write to
-    mode: map                   # `copy` (copy camera location to detections, i.e. map to a point) or `map` (do geomapping according to parameters below)
+    mode: map                   # `copy` (copy camera location to detections, i.e. map to a point), `map` (do geomapping according to parameters below) or `passthrough` (forward messages unaltered, camera location not required)
     # The parameters below are only relevant in `map` mode
     view_x_deg: 90              # Horizontal angle of view in degrees. If you only specify view_x_deg, view_y_deg is chosen according to the image aspect ratio
     # view_y_deg: 54

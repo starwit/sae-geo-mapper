@@ -6,7 +6,8 @@ from visionapi.sae_pb2 import Detection, SaeMessage
 from visionapi.common_pb2 import MessageType
 
 from geomapper.config import (CameraCopyConfig, CameraGeomappingConfig,
-                              GeoMapperConfig, RedisConfig)
+                              CameraPassthroughConfig, GeoMapperConfig,
+                              RedisConfig)
 from geomapper.stage import run_stage
 
 @pytest.fixture(autouse=True)
@@ -95,6 +96,58 @@ def test_copy_mode(redis_publisher_mock, inject_consumer_messages, set_cameras_c
     for detection in msg.detections:
         assert detection.geo_coordinate.latitude == 10.0
         assert detection.geo_coordinate.longitude == 20.0
+
+def test_passthrough_mode_no_location(redis_publisher_mock, inject_consumer_messages, set_cameras_config):
+    set_cameras_config([CameraPassthroughConfig(stream_id='stream1')])
+
+    input_bytes = _make_sae_msg_bytes(timestamp=1,
+                                      source_id='stream1',
+                                      location=None,
+                                      detections=[
+                                          _make_detection((0.5, 0.5, 0.5, 0.5), 1),
+                                      ])
+    inject_consumer_messages([('objecttracker:stream1', input_bytes)])
+
+    run_stage()
+
+    # Assert that the message is forwarded unaltered, despite missing camera location
+    assert redis_publisher_mock.call_count == 1
+    assert redis_publisher_mock.call_args_list[0].args[0] == 'output_prefix:stream1'
+    assert redis_publisher_mock.call_args_list[0].args[1] == input_bytes
+
+def test_passthrough_mode_with_location(redis_publisher_mock, inject_consumer_messages, set_cameras_config):
+    set_cameras_config([CameraPassthroughConfig(stream_id='stream1')])
+
+    input_bytes = _make_sae_msg_bytes(timestamp=1,
+                                      source_id='stream1',
+                                      location=(10.0, 20.0),
+                                      detections=[
+                                          _make_detection((0.5, 0.5, 0.5, 0.5), 1),
+                                      ])
+    inject_consumer_messages([('objecttracker:stream1', input_bytes)])
+
+    run_stage()
+
+    # Assert that the message is forwarded unaltered (i.e. no geo coordinates added)
+    assert redis_publisher_mock.call_count == 1
+    assert redis_publisher_mock.call_args_list[0].args[1] == input_bytes
+    msg = SaeMessage()
+    msg.ParseFromString(redis_publisher_mock.call_args_list[0].args[1])
+    assert not msg.detections[0].HasField('geo_coordinate')
+
+def test_passthrough_mismatched_source_id(redis_publisher_mock, inject_consumer_messages, set_cameras_config):
+    set_cameras_config([CameraPassthroughConfig(stream_id='stream1')])
+
+    inject_consumer_messages([
+        ('objecttracker:stream1', _make_sae_msg_bytes(timestamp=1,
+                                                      source_id='unknown_stream',
+                                                      location=None)),
+    ])
+
+    run_stage()
+
+    # Assert that no message is emitted since source_id does not match any configured camera
+    assert redis_publisher_mock.call_count == 0
 
 def test_map_mode_no_location(redis_publisher_mock, inject_consumer_messages, set_cameras_config):
     set_cameras_config([CameraGeomappingConfig(

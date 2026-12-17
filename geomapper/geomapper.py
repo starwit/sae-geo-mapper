@@ -96,14 +96,18 @@ class GeoMapper:
 
         source_id = sae_msg.frame.source_id
 
-        if not sae_msg.frame.HasField('camera_location'):
-            logger.warning(f'Camera location is not set, discarding message (source_id={source_id})')
-            return None
-
         cam_config = self._cam_configs.get(source_id, None)
 
         if cam_config is None:
             logger.warning(f'No config for message source_id={source_id} found, possible stream_id/source_id mismatch, discarding message')
+            return None
+
+        if cam_config.mode == CameraMode.PASSTHROUGH:
+            # Forward message unaltered (camera location is not required)
+            return input_proto
+
+        if not sae_msg.frame.HasField('camera_location'):
+            logger.warning(f'Camera location is not set, discarding message (source_id={source_id})')
             return None
         
         if cam_config.mode == CameraMode.COPY:

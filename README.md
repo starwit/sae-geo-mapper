@@ -2,7 +2,7 @@
 
 A SAE stage that maps object locations from camera / pixel space to geo-coordinate space. For that it needs to be configured with a number of optical and geometrical camera parameters.\
 
-Geo Mapper can be run in two fundamental modes: `copy` and `map`. `copy` means, that all detections of an incoming `SaeMessage` are set to the geo location of the camera from that message (i.e. being mapped to a point that is the camera location). `map` means that camera location is also being read from the video frame, but then actual geo-mapping is performed, i.e. detections are mapped from image space into geo space, according to all configured camera parameters.
+Geo Mapper can be run in three fundamental modes: `copy`, `map` and `passthrough`. `copy` means, that all detections of an incoming `SaeMessage` are set to the geo location of the camera from that message (i.e. being mapped to a point that is the camera location). `map` means that camera location is also being read from the video frame, but then actual geo-mapping is performed, i.e. detections are mapped from image space into geo space, according to all configured camera parameters. `passthrough` means that messages are forwarded unaltered (no geo-mapping is done and camera location is not required), which is useful for streams without a camera location.
 
 ## How to run with arbitrary python versions
 - Make sure `pyenv` is installed
@@ -16,10 +16,12 @@ Geo Mapper can be run in two fundamental modes: `copy` and `map`. `copy` means, 
 See [dev readme](doc/DEV_README.md) for build & package instructions.
 
 ## Input/Output
-- **Input** message must be a `SaeMessage`. The geo-mapping is done on each `Detection` message within. If there are no `Detection` messages, the processing is effectively a no-op. If `camera_location` is not set, the message is dropped.
+- **Input** message must be a `SaeMessage`. The geo-mapping is done on each `Detection` message within. If there are no `Detection` messages, the processing is effectively a no-op. If `camera_location` is not set, the message is dropped (except in `passthrough` mode).
 - **Output** is the input `SaeMessage` with geo-coordinates added to every `Detection`. All other fields are preserved.
 
 # Changelog
+## 1.2.0
+- Add camera mode `passthrough`: Forwards messages unaltered (camera location not required)
 ## 1.1.0
 - Add camera config option `ignore_edge_detections`: If set, detections whose bounding box reaches the image border (within a small tolerance) are not mapped (image space counterpart to the `mapping_area` geo-fence). Like geo-fenced detections, they are subject to `remove_unmapped_detections`.
 ## 1.0.0
