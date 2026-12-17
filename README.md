@@ -22,6 +22,9 @@ See [dev readme](doc/DEV_README.md) for build & package instructions.
 # Changelog
 ## 1.2.0
 - Add camera mode `passthrough`: Forwards messages unaltered (camera location not required)
+- Update all dependencies (incl. `vision-lib` 2.0.0, now using valkey-py; config keys unchanged)
+- Reduce Docker image size (~930MB -> ~315MB)
+- Drop Debian/APT package; Docker image is the only supported deliverable
 ## 1.1.0
 - Add camera config option `ignore_edge_detections`: If set, detections whose bounding box reaches the image border (within a small tolerance) are not mapped (image space counterpart to the `mapping_area` geo-fence). Like geo-fenced detections, they are subject to `remove_unmapped_detections`.
 ## 1.0.0
