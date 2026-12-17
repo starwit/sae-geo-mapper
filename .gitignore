@@ -8,7 +8,5 @@ cache
 *.yaml
 !.github/workflows/*.yaml
 !settings.template.yaml
-target
 dist
-debian/geomapper*
 env.sh

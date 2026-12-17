@@ -8,15 +8,19 @@ package-mode = false
 
 [tool.poetry.dependencies]
 python = ">=3.11,<3.14"
-pydantic = "^2.0.0"
-visionapi = { git = "https://github.com/starwit/vision-api.git", subdirectory = "python/visionapi", tag = "3.5.0" }
-visionlib = { git = "https://github.com/starwit/vision-lib.git", subdirectory = "python", tag = "0.14.2" }
-pydantic-settings = "^2.0.3"
-prometheus-client = "^0.17.1"
+pydantic = "^2.14.4"
+visionapi = { git = "https://github.com/starwit/vision-api.git", subdirectory = "python/visionapi", tag = "3.8.0" }
+visionlib = { git = "https://github.com/starwit/vision-lib.git", subdirectory = "python", tag = "2.0.0" }
+pydantic-settings = "^2.16.4"
+prometheus-client = "^0.27.0"
+# 1.2.1 declares all its optional extras (opencv, matplotlib, sphinx, jupyter, ...) as hard dependencies.
+# They are not needed at runtime and are stripped from the Docker image (see docker/prune_venv.py).
 cameratransform = "1.2.1"
-geojson-pydantic = "^1.1.2"
-shapely = "^2.0.6"
-pytest = "8.4.1"
+geojson-pydantic = "^2.2.0"
+shapely = "^2.2.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.2.0"
 
 [build-system]
 requires = ["poetry-core"]

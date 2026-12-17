@@ -1,7 +1,12 @@
 .venv
 .vscode
+.git
+.github
+.pytest_cache
 cache
 dist
+doc
+tests
 __pycache__
 demo.py
 *.pt
